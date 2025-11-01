@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Panel iOS Glass Style</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+    Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+  margin: 0;
+  padding: 0;
+  background: url('https://i.imgur.com/0vFwQTR.jpg') no-repeat center center fixed;
+  background-size: cover;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+.container {
+  /* Mobile တွင် 90% ခန့် နေရာယူစေရန် */
+  max-width: 600px;
+  width: 90%; 
+  margin: 30px auto;
+  padding: 20px;
+  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+  box-sizing: border-box;
+  position: relative;
+}
+
+/* 🔴 Notification Bell Icon Styles */
+.notification-bell {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 22px;
+    z-index: 100;
+}
+
+.notification-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #ff6b6b;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 50%;
+    padding: 3px 6px;
+    min-width: 10px;
+    text-align: center;
+    line-height: 1;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+    display: none;
+}
+
+input, button {
+  padding: 14px;
+  margin: 8px 0;
+  width: 100%;
+  border-radius: 14px;
+  border: none;
+  font-size: 16px;
+  box-sizing: border-box;
+  outline: none;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(8px);
+}
+
+input {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+input::placeholder { color: #d1d1d6; }
+
+button {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+button:hover { background: rgba(255, 255, 255, 0.25); }
+
+.toast {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 12px;
+  display: none;
+  font-weight: bold;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+/* 🔴 Slide Panel Fix: Screen အပြည့်ယူစေရန် */
+.slide-panel {
+  position: fixed;
+  top: 0;
+  right: -100vw; /* 👈 Mobile View အပြည့် ယူစေရန် */
+  width: 100vw; /* 👈 Viewport width အပြည့် */
+  max-width: none; /* 👈 max-width ကို ဖျက်သည် */
+  height: 100%;
+  background: rgba(255,255,255,0.08);
+  overflow-y: auto;
+  padding: 25px;
+  box-sizing: border-box;
+  backdrop-filter: blur(15px);
+  box-shadow: -6px 0 20px rgba(0,0,0,0.5);
+  transition: right 0.3s ease;
+  z-index: 99;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0; /* 👈 Mobile View အတွက် Border Radius ကို ဖြုတ်သည် */
+}
+.slide-panel.show { right: 0; } /* 👈 ညာဘက်အပြည့်မှ ပေါ်လာစေရန် */
+
+.back-arrow {
+  font-size: 22px;
+  cursor: pointer;
+  color: #fff;
+  margin-bottom: 15px;
+}
+
+/* User Card and History Card Styles (Unchanged for Mobile Card Layout) */
+.card {
+  background: rgba(255,255,255,0.08);
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start; 
+  flex-wrap: nowrap;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+.key-info, .user-info { 
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    flex-grow: 1; 
+    max-width: calc(100% - 150px); 
+    min-width: 0; 
+    padding-right: 15px; 
+}
+
+.key { font-weight: 600; color: #fff; margin-bottom: 4px; word-break: break-all; }
+.date { color: #d1d1d6; font-size: 14px; }
+.app-name { color: #81d4fa; font-size: 14px; font-weight: 500; margin-bottom: 4px; } 
+.user-status { font-weight: 600; font-size: 14px; margin-top: 4px; }
+.status-pending { color: #FFD700; }
+.status-confirmed { color: #00FF7F; }
+.status-rejected { color: #ff6b6b; }
+.user-phone { color: #d1d1d6; font-size: 12px; margin-top: 4px; }
+
+
+.card-btns { 
+    display: flex; 
+    gap: 8px; 
+    flex-shrink: 0; 
+    align-self: flex-start; 
+}
+.action-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+    align-self: flex-start;
+}
+
+.btn-sm, .btn-save, .btn-confirm, .btn-reject, .btn-delete-user {
+  padding: 6px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+}
+.btn-sm { background: rgba(255,255,255,0.12); }
+.btn-save { background: rgba(255,255,255,0.15); }
+.btn-confirm { background: rgba(0, 255, 127, 0.25); } 
+.btn-reject { background: rgba(255, 107, 107, 0.25); } 
+.btn-delete-user { background: rgba(255, 0, 0, 0.15); } 
+
+.btn-sm:hover { background: rgba(255,255,255,0.22); }
+.btn-save:hover { background: rgba(255,255,255,0.25); }
+.btn-confirm:hover { background: rgba(0, 255, 127, 0.4); }
+.btn-reject:hover { background: rgba(255, 107, 107, 0.4); }
+.btn-delete-user:hover { background: rgba(255, 0, 0, 0.3); }
+</style>
+</head>
+<body>
+<div class="toast" id="toast">✅ Action Successful!</div>
+<div class="container">
+  <h2>Admin Panel</h2>
+  <div class="notification-bell" onclick="toggleUserPanel()">🔔
+    <span class="notification-count" id="pendingCount">0</span>
+  </div>
+  
+  <input id="appInput" placeholder="Enter User App Name (e.g. VPN Pro, Key App)"> 
+  <input id="keyInput" placeholder="Enter key">
+  <input type="date" id="dateInput">
+  <button onclick="sendKey()">Send Key</button>
+  <button onclick="toggleHistory()">📜 View Key History</button>
+  <button onclick="toggleUserPanel()">👥 User Information</button> 
+</div>
+
+<div id="slideHistory" class="slide-panel">
+  <div class="back-arrow" onclick="toggleHistory()">← Back</div>
+  <h3>Key History</h3>
+  <div id="list"></div>
+</div>
+
+<div id="slideEdit" class="slide-panel">
+  <div class="back-arrow" onclick="backToHistory()">← Back</div>
+  <h3>Edit Key</h3>
+  <input id="editAppInput" placeholder="User App Name"> <input id="editKeyInput" placeholder="Key">
+  <input type="date" id="editDateInput">
+  <button class="btn-save" onclick="saveEditedKey()">Save & Copy</button>
+</div>
+
+<div id="slideUser" class="slide-panel">
+  <div class="back-arrow" onclick="toggleUserPanel()">← Back</div>
+  <h3>User Verification</h3>
+  <div id="userList"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, push, onValue, remove, update, query, orderByChild } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDw3S_y9pr3t5_7MbNAnEEcCqNfGOsz6jc",
+  databaseURL: "https://admin-testing-e2709-default-rtdb.firebaseio.com",
+  projectId: "admin-testing-e2709"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const keyRef = ref(db, "keys");
+const userRef = ref(db, "users"); 
+
+let currentEditId = null;
+let historyVisible = false;
+let userPanelVisible = false;
+const toast = document.getElementById("toast");
+const pendingCountElement = document.getElementById("pendingCount");
+
+function showToast(msg="✅ Action Successful!"){ 
+  toast.textContent=msg; 
+  toast.style.display="block"; 
+  setTimeout(()=>toast.style.display="none",2000); 
+}
+
+function shortenKey(key, length = 15) {
+    if (!key || key.length <= length + 4) return key;
+    const start = key.substring(0, length);
+    const end = key.substring(key.length - 4);
+    return `<span title="${key}">${start}...${end}</span>`;
+}
+
+// ----------------------------------
+// KEY MANAGEMENT FUNCTIONS
+// ----------------------------------
+window.sendKey = function(){
+  const appName = appInput.value.trim(); 
+  const key = keyInput.value.trim(); 
+  const date = dateInput.value;
+  
+  if(!appName || !key || !date) return alert("Enter App Name, Key & Date"); 
+  
+  push(keyRef, { appName, key, date, createdAt: Date.now() }); 
+  
+  appInput.value=""; 
+  keyInput.value=""; 
+  dateInput.value="";
+  showToast("✅ Sent Successfully!");
+}
+
+window.delKey = function(id){ 
+  remove(ref(db,"keys/"+id)); 
+  showToast("✅ Deleted Successfully!"); 
+}
+
+window.openEdit = function(id, appName, key, date){
+  currentEditId=id; 
+  editAppInput.value = appName; 
+  editKeyInput.value=key; 
+  editDateInput.value=date;
+  document.getElementById("slideHistory").classList.remove("show"); // Ensure history closes
+  document.getElementById("slideEdit").classList.add("show");
+}
+
+window.backToHistory = function(){
+  document.getElementById("slideEdit").classList.remove("show");
+  document.getElementById("slideHistory").classList.add("show");
+}
+
+window.saveEditedKey = function(){
+  if(!currentEditId) return;
+  const appName = editAppInput.value.trim(); 
+  const key=editKeyInput.value.trim();
+  const date=editDateInput.value;
+  
+  if(!appName || !key || !date) return alert("Enter App Name, Key & Date"); 
+  
+  update(ref(db,"keys/"+currentEditId),{appName, key, date, createdAt:Date.now()}); 
+  navigator.clipboard.writeText(key).then(()=>showToast("💾 Key Copied!"));
+  backToHistory();
+}
+
+let loadHistory = (function() {
+    const q = query(keyRef, orderByChild("createdAt"));
+    onValue(q, snap => {
+        list.innerHTML = "";
+        let entries = [];
+        snap.forEach(child => { entries.push({ id: child.key, data: child.val() }); });
+        entries.reverse();
+        entries.forEach((item, i) => {
+            const d = item.data;
+            list.innerHTML += `
+            <div class="card">
+                <div class="key-info">
+                    <div class="app-name">${d.appName || 'N/A'}</div> 
+                    <div class="key">${shortenKey(d.key)}</div>
+                    <div class="date">Expire: ${d.date}</div>
+                </div>
+                <div class="card-btns">
+                    <button class="btn-sm" onclick="delKey('${item.id}')">Delete</button>
+                    <button class="btn-save" onclick="openEdit('${item.id}','${d.appName || ''}','${d.key}','${d.date}')">Edit</button> 
+                </div>
+            </div>`;
+        });
+    });
+})();
+
+window.toggleHistory = function(){
+  historyVisible = !historyVisible;
+  document.getElementById("slideHistory").classList.toggle("show", historyVisible);
+  if (userPanelVisible) toggleUserPanel();
+}
+
+
+// ----------------------------------
+// USER MANAGEMENT FUNCTIONS
+// ----------------------------------
+window.updateUserStatus = function(phone, status) {
+    const userRefWithPhone = ref(db, 'users/' + phone);
+    update(userRefWithPhone, { status: status });
+    showToast(`User ${phone} set to ${status}!`);
+};
+
+window.deleteUser = function(phone) {
+    if (confirm(`Are you sure you want to delete user ${phone}?`)) {
+        const userRefWithPhone = ref(db, 'users/' + phone);
+        remove(userRefWithPhone);
+        showToast(`User ${phone} deleted!`);
+    }
+};
+
+window.toggleUserPanel = function() {
+    const slideUser = document.getElementById("slideUser");
+    userPanelVisible = !userPanelVisible;
+    slideUser.classList.toggle("show", userPanelVisible);
+    
+    if (historyVisible) toggleHistory();
+};
+
+// Users များကို Firebase မှ Load လုပ်သည် (Notification အတွက်ပါ တစ်ခါတည်း အသုံးပြုသည်)
+(function loadUsersAndListen() {
+    const userListDiv = document.getElementById("userList");
+    const q = query(userRef); 
+    
+    onValue(q, snap => {
+        const entries = [];
+        let pendingCount = 0;
+
+        if (snap.exists()) {
+            snap.forEach(child => {
+                const userData = child.val();
+                if (userData.status === 'pending') {
+                    pendingCount++;
+                }
+                entries.push({ phone: child.key, data: userData });
+            });
+        }
+        
+        // Notification Count ကို Update လုပ်သည်
+        if (pendingCount > 0) {
+            pendingCountElement.textContent = pendingCount;
+            pendingCountElement.style.display = 'block';
+        } else {
+            pendingCountElement.style.display = 'none';
+        }
+
+        // User Panel ပြသမှု Logic
+        userListDiv.innerHTML = "";
+        if (entries.length === 0) {
+            userListDiv.innerHTML = "<p style='text-align:center;'>No users found.</p>";
+            return;
+        }
+
+        // နောက်ဆုံး Register လုပ်သူကို အပေါ်ဆုံးမှာ ပြသရန် (registeredAt ကို သုံးသည်)
+        entries.sort((a, b) => b.data.registeredAt - a.data.registeredAt); 
+
+        entries.forEach(item => {
+            const d = item.data;
+            const statusClass = `status-${d.status}`;
+            
+            // Format registration date
+            const regDate = new Date(d.registeredAt || 0).toLocaleString('en-US', {
+                year: 'numeric', month: '2-digit', day: '2-digit', 
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            // Confirm/Reject Buttons
+            const confirmRejectButtons = (d.status === 'pending') ? `
+                <button class="btn-confirm" onclick="updateUserStatus('${item.phone}', 'confirmed')">Confirm</button>
+                <button class="btn-reject" onclick="updateUserStatus('${item.phone}', 'rejected')">Reject</button>
+            ` : ``; 
+            
+            userListDiv.innerHTML += `
+            <div class="card">
+                <div class="user-info">
+                    <div style="font-weight: 600; font-size: 16px;">${d.username}</div>
+                    <div class="user-status ${statusClass}">${d.status.toUpperCase()}</div>
+                    <div class="user-phone">Phone: ${item.phone}</div>
+                    <div class="user-phone">Registered: ${regDate}</div>
+                </div>
+                
+                <div class="action-btns">
+                    ${confirmRejectButtons}
+                    <button class="btn-delete-user" onclick="deleteUser('${item.phone}')">Delete User</button>
+                </div>
+            </div>
+            `;
+        });
+    });
+})();
+</script>
+</body>
+</html>
